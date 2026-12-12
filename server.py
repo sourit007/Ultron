@@ -11,7 +11,7 @@ Optional environment variables:
   TRANSLATE_URL  endpoint taking {"text","from","to"} and returning {"translation"}
   GROQ_API_KEY   turns on Whisper speech recognition through Groq (key stays on the server)
   GROQ_STT_MODEL Whisper model (default whisper-large-v3; whisper-large-v3-turbo is faster but less accurate)
-  GROQ_LLM_MODEL chat model for answers and translation (default llama-3.3-70b-versatile)
+  GROQ_LLM_MODEL chat model for answers and translation (default llama-3.3-70b-versatile; if Groq retires it, the server picks another automatically)
 
 With GROQ_API_KEY set and data/*.jsonl present, answers come from an LLM that is given
 the most relevant scheme facts from the dataset (retrieval-augmented), and the Translate
@@ -228,7 +228,7 @@ def llm_answer(question, lang):
         )
         a_en = groq_chat([{"role": "system", "content": system}, {"role": "user", "content": q_en}])
         answer = a_en if lang == "en" else _tr(a_en, "en", lang)
-        src = f"AI answer ({CUR["model"]} on Groq), general knowledge: no dataset loaded"
+        src = f"AI answer ({CUR['model']} on Groq), general knowledge: no dataset loaded"
         if lang != "en":
             src += f". Question understood as: {q_en}"
         return {"answer": answer, "src": src, "question_en": q_en, "answer_en": a_en}
@@ -242,7 +242,7 @@ def llm_answer(question, lang):
     a_en = groq_chat([{"role": "system", "content": system},
                       {"role": "user", "content": f"Facts:\n{facts}\n\nQuestion: {q_en}"}])
     answer = a_en if lang == "en" else _tr(a_en, "en", lang)
-    src = f"AI answer ({CUR["model"]} on Groq), grounded in our scheme dataset"
+    src = f"AI answer ({CUR['model']} on Groq), grounded in our scheme dataset"
     if lang != "en":
         src += f". Question understood as: {q_en}"
     return {"answer": answer, "src": src, "question_en": q_en, "answer_en": a_en}
@@ -379,8 +379,10 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    CLOUD = bool(os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("DYNO") or os.environ.get("K_SERVICE"))
+    HOST = "0.0.0.0" if CLOUD or os.environ.get("HOST") else "127.0.0.1"
     url = f"http://localhost:{PORT}"
-    print(f"Scheme Helper running at {url}  (Ctrl+C to stop)")
+    print(f"Scheme Helper running on {HOST}:{PORT}  (Ctrl+C to stop)")
     if GROQ_API_KEY:
         try:
             if CUR["model"] not in list_models():
@@ -392,8 +394,9 @@ if __name__ == "__main__":
     print("Answers:", MODEL_URL or (f"{CUR['model']} on Groq" + (f" + {len(KB)} dataset rows" if KB else " (no dataset, general knowledge)") if GROQ_API_KEY else "demo mode (dataset lookup only; set GROQ_API_KEY for AI answers)"))
     print("Translate:", TRANSLATE_URL or (f"{CUR['model']} on Groq" if GROQ_API_KEY else "not connected"))
     print("Whisper (Groq):", GROQ_MODEL if GROQ_API_KEY else "not connected (browser voice only)")
-    threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+    if not CLOUD:
+        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
-        ThreadingHTTPServer(("", PORT), Handler).serve_forever()
+        ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
     except KeyboardInterrupt:
         print("Stopped.")
