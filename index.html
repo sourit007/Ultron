@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ULTRON · Scheme Helper</title>
+<meta name="theme-color" content="#2f5fd0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2"
+  }
+}
+</script>
+</head>
+<body>
+
+<section id="login">
+  <div class="login-card">
+    <div class="orb big" aria-hidden="true"></div>
+    <h1>ULTRON</h1>
+    <p class="tag">Voice assistant for government schemes<br><span>हिन्दी · தமிழ் · English</span></p>
+    <div class="seg auth-tabs" role="group" aria-label="Auth mode">
+      <button type="button" id="tabIn" class="on">Sign In</button>
+      <button type="button" id="tabUp">Sign Up</button>
+    </div>
+    <input id="name" class="in" placeholder="Your name (optional)" autocomplete="name">
+    <input id="email" class="in" type="email" placeholder="Email address" autocomplete="email">
+    <input id="password" class="in" type="password" placeholder="Password" autocomplete="current-password">
+    <p id="loginErr" class="login-err hide" role="alert"></p>
+    <button class="pill" id="go">Sign In</button>
+    <button class="alt" id="guest">Continue as guest</button>
+    <small class="team">Team JSON DERULO</small>
+  </div>
+</section>
+
+<div id="app" class="stage hide">
+ <div class="shell">
+  <nav class="rail" aria-label="Main">
+    <div class="rail-logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><circle cx="16" cy="16" r="11" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="16" cy="16" r="4.2" fill="#fff"/></svg></div>
+    <div class="flagbar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="rail-items">
+      <button class="rail-btn on" data-tab="chat" title="Ask" aria-label="Ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
+      <button class="rail-btn" data-tab="tr" title="Translate" aria-label="Translate"><svg viewBox="0 0 24 24"><path d="M5 8h11M13 5l3 3-3 3M19 16H8M11 13l-3 3 3 3"/></svg></button>
+      <button class="rail-btn" id="railHist" title="Chats and history" aria-label="Chats and history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg></button>
+    </div>
+    <button class="rail-btn" id="logout" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24"><path d="M12 3v8M7 6.5a8 8 0 1 0 10 0"/></svg></button>
+  </nav>
+
+  <div class="main">
+    <header class="top">
+      <div>
+        <h1>ULTRON</h1>
+        <p class="sub" id="who">Hi</p>
+      </div>
+      <div class="chips">
+        <span class="chip" id="status"><i class="dot"></i><span>Checking…</span></span>
+      </div>
+    </header>
+
+    <div class="grid2">
+      <section class="panel chat" aria-label="Chat">
+        <div id="chatView">
+          <div class="panel-head">
+            <div class="seg" id="seg" role="group" aria-label="Language"></div>
+            <select id="lang" class="hide" aria-label="Language"></select>
+            <div class="tools">
+              <button class="ghost hide" id="auto" aria-pressed="true">🌐 Auto-detect</button>
+              <button class="ghost" id="snd" aria-pressed="true">🔊 Sound on</button>
+              <button class="ghost" id="host">🎙 Host mode</button>
+            </div>
+          </div>
+          <div id="msgs" aria-live="polite"></div>
+          <p class="note hide" id="vnote"></p>
+          <div class="bar">
+            <button class="round" id="mic" aria-label="Speak your question">🎤</button>
+            <textarea id="q" rows="1" placeholder="Type or speak your question"></textarea>
+            <button class="round go" id="send" aria-label="Send">➤</button>
+          </div>
+          <p class="note">General information only. Confirm details on the scheme's official portal (myscheme.gov.in) or at your nearest CSC.</p>
+        </div>
+        <div id="trView" class="hide">
+          <div class="panel-head"><div><h2>Translate</h2><p class="sub">Speak or type, then pick the languages</p></div></div>
+          <div class="tr">
+            <select id="from"></select>
+            <button class="ghost" id="swap" aria-label="Swap languages">⇄</button>
+            <select id="to"></select>
+          </div>
+          <div class="box">
+            <div><textarea id="trIn" placeholder="Type or speak here"></textarea>
+              <div class="row"><button class="round" id="trMic" aria-label="Speak">🎤</button> <button class="pill" id="trGo">Translate</button></div></div>
+            <div><div id="trOut" aria-live="polite"></div>
+              <div class="row"><button class="ghost" id="trSpeak">🔊 Listen</button> <button class="ghost" id="trCopy">📋 Copy</button></div></div>
+          </div>
+          <p class="note" id="trNote"></p>
+        </div>
+      </section>
+
+      <aside class="panel side" id="side" aria-label="Chats">
+        <div class="panel-head"><h3>Chats</h3><button class="pill sm" id="newChat">＋ New</button></div>
+        <h4>★ Saved</h4><div class="list" id="savedList"></div>
+        <div class="hist-head"><h4>🕘 History</h4><button class="del-btn" id="clearHist" title="Delete all history" aria-label="Delete all history"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div><div class="list" id="histList"></div>
+      </aside>
+    </div>
+  </div>
+ </div>
+</div>
+<button id="book" aria-label="Open history">📖</button>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
