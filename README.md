@@ -116,3 +116,10 @@ The app is a Python web service, so it runs on a host such as Render: Start Comm
 ## Disclaimer
 
 Answers provided by ULTRON are for general informational purposes only and do not constitute official government decisions. Always confirm scheme details on the official portal ([myscheme.gov.in](https://www.myscheme.gov.in)) or at your nearest Common Service Centre (CSC).
+## 📄 License
+
+```text
+MIT License
+
+Copyright (c) 2026 Team JSON DERULO
+```
