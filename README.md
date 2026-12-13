@@ -12,7 +12,7 @@ Built by **Team JSON DERULO** for *Track 03, PS 03: Regional Language AI for Ess
 
 > The free hosting plan sleeps when idle, so the first load can take about a minute. If the link is slow or down, see the demo video below.
 
-**Demo video: **
+
 
 ### Note for judges
 Because of technical issues during deployment, the version we first shared with the judges was a **demo**. The live website above is the full running application (voice, spoken answers, translation and AI answers grounded in our dataset). The code in this repository is the same code that runs the website.
